@@ -870,7 +870,15 @@
                     <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.3rem;">GitHub/Cloud</p>
                 </div>
             </div>
-            <p style="text-align: center; margin-top: 2rem; font-weight: 600;">Init / Clone → Edit → Stage → Commit → Push</p>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1rem;">
+                <p style="font-size: 0.8rem; font-weight: 600; margin: 0;">☁️ Remote</p>
+                <span style="font-size: 1.2rem;">←</span>
+                <span style="font-size: 0.7rem; font-weight: 600; background: var(--black); color: var(--white); padding: 0.2rem 0.6rem; border-radius: 6px;">git pull</span>
+                <span style="font-size: 1.2rem;">→</span>
+                <p style="font-size: 0.8rem; font-weight: 600; margin: 0;">💻 Local</p>
+                <span style="font-size: 0.8rem; opacity: 0.7; margin-left: 0.5rem;">(sync teammates' changes)</span>
+            </div>
+            <p style="text-align: center; margin-top: 1rem; font-weight: 600;">Init / Clone → Edit → Stage → Commit → Push / Pull</p>
         </div>
     </div>
 
@@ -1004,7 +1012,39 @@
         </div>
     </div>
 
-    <!-- SLIDE 16: .gitignore -->
+    <!-- SLIDE 16: git pull -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <div class="split-layout" style="gap: 4rem; align-items: center;">
+                <div>
+                    <h4 class="text-orange" style="margin-bottom: 0.5rem;">COMMAND #5</h4>
+                    <h2 style="margin-bottom: 1.5rem;">git pull</h2>
+                    <p style="margin-bottom: 2rem;">Download the latest changes from the cloud to your computer. Stay in sync with your teammates!</p>
+                    <div class="code-block">
+                        <span class="keyword">$</span> git pull origin main<br>
+                        <span class="success-text">Updating 3a7b2c1..f8e9d4a</span><br>
+                        <span class="success-text">Fast-forward</span><br>
+                        <span style="opacity: 0.7;"> README.md | 5 +++--</span><br>
+                        <span style="opacity: 0.7;"> 1 file changed, 3 insertions(+), 2 deletions(-)</span>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">☁️ → 🚚 → 💻</div>
+                    <p style="opacity: 0.7;">Download from the cloud!</p>
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(252,103,54,0.15); border-radius: 8px; border-left: 4px solid var(--orange);">
+                        <strong>🤝 Collaboration tip:</strong><br>
+                        <span style="font-size: 0.85rem; opacity: 0.8;">Always <code>git pull</code> before you start working to get your teammates' latest changes!</span>
+                    </div>
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <strong style="font-size: 0.9rem;">push vs pull</strong><br>
+                        <span style="font-size: 0.85rem; opacity: 0.7;"><code>push</code> = upload yours ⬆️<br><code>pull</code> = download theirs ⬇️</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 17: .gitignore -->
     <div class="slide-container dark-bg">
         <div class="p-8 w-full flex flex-col justify-center h-full">
             <div class="split-layout" style="gap: 4rem; align-items: center;">
@@ -1033,7 +1073,7 @@
         </div>
     </div>
 
-    <!-- SLIDE 17: What is GitHub -->
+    <!-- SLIDE 18: What is GitHub -->
     <div class="slide-container light-bg">
         <div class="p-8 w-full text-center flex flex-col justify-center items-center">
             <h4 style="margin-bottom: 0.5rem;">GIT VS GITHUB</h4>
@@ -1054,7 +1094,7 @@
         </div>
     </div>
 
-    <!-- SLIDE 18: Game 1 Title -->
+    <!-- SLIDE 19: Game 1 Title -->
     <div class="slide-container dark-bg">
         <div class="p-8 flex flex-col justify-center" style="width: 55%; z-index: 1;">
             <p style="font-weight: 600; margin-bottom: 1rem; letter-spacing: 0.1em; opacity: 0.7;">GAME TIME 🎮</p>
