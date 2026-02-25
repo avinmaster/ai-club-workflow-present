@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Workshop - AI Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type='text/css' href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
+    <style>
+        :root {
+            --orange: #fc6736;
+            --black: #1c1c1c;
+            --teal: #f2ebe3;
+            --white: #ffffff;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow: hidden;
+        }
+        
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: none;
+            position: relative;
+        }
+        
+        .slide-container.active { display: flex; }
+        
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            font-size: 1rem;
+            color: var(--black);
+            background: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            z-index: 1000;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .dark-bg { background: var(--black); color: var(--white); }
+        .light-bg { background: var(--teal); color: var(--black); }
+        .orange-bg { background: var(--orange); color: var(--black); }
+        
+        h1 { font-size: 5rem; font-weight: 900; line-height: 1; text-transform: uppercase; }
+        h2 { font-size: 3.5rem; font-weight: 900; line-height: 1.1; text-transform: uppercase; }
+        h3 { font-size: 2rem; font-weight: 700; text-transform: uppercase; }
+        h4 { font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        p { font-size: 1.1rem; line-height: 1.6; opacity: 0.9; }
+        
+        .text-orange { color: var(--orange); }
+        .text-black { color: var(--black); }
+        
+        .obelisk {
+            position: absolute;
+            right: -2%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 55%;
+            opacity: 1;
+        }
+        
+        .obelisk-small {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .qr-overlay {
+            position: absolute;
+            right: 15%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 400px; /* Huge size */
+            height: auto;
+            z-index: 10;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            background: white;
+            padding: 16px;
+            border: 4px solid var(--orange);
+            aspect-ratio: 1;
+        }
+        
+        /* Layout utilities */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 2rem; }
+        .gap-4 { gap: 4rem; }
+        .p-8 { padding: 4rem 6rem; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .text-center { text-align: center; }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.05);
+            padding: 2rem;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .card-dark {
+            background: var(--black);
+            color: var(--white);
+        }
+        
+        .number-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+        
+        .badge-orange { background: var(--orange); color: var(--white); }
+        .badge-light { background: rgba(0,0,0,0.1); color: var(--black); }
+        
+        /* Pill badges for text labels */
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .pill-orange { background: var(--orange); color: var(--white); }
+        .pill-dark { background: var(--black); color: var(--white); }
+        .pill-light { background: rgba(0,0,0,0.1); color: var(--black); }
+        
+        code {
+            background: rgba(0,0,0,0.3);
+            padding: 0.2em 0.5em;
+            border-radius: 6px;
+            font-family: 'SF Mono', 'Consolas', monospace;
+            font-size: 0.95em;
+        }
+        
+        .light-bg code {
+            background: rgba(0,0,0,0.1);
+        }
+        
+        .code-block {
+            background: #0d1117;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            font-family: 'SF Mono', 'Consolas', monospace;
+            font-size: 1.1rem;
+            text-align: left;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+        }
+        
+        .code-block .comment { color: #8b949e; }
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .function { color: #d2a8ff; }
+        
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .workflow-arrow {
+            font-size: 2rem;
+            color: var(--orange);
+        }
+        
+        .logo-img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+        }
+        
+        .split-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            height: 100%;
+        }
+        
+        .split-60-40 {
+            display: grid;
+            grid-template-columns: 60% 40%;
+            height: 100%;
+        }
+        
+        .file-chaos {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        
+        .file-icon {
+            background: rgba(255,255,255,0.1);
+            color: var(--black);
+            padding: 0 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            height: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 220px;
+        }
+        
+        .file-icon.highlighted {
+            background: var(--orange);
+            color: var(--white);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-pulse { animation: pulse 2s infinite; }
+        
+        .terminal {
+            background: #0d1117;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        
+        .terminal-header {
+            background: #161b22;
+            padding: 0.8rem 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .terminal-content {
+            padding: 1.5rem;
+            font-family: 'SF Mono', 'Consolas', monospace;
+            font-size: 1rem;
+            color: #c9d1d9;
+        }
+        
+        .error-text { color: #f85149; }
+        .success-text { color: #3fb950; }
+        
+        /* Live Dashboard Styles */
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,0,0,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #f85149;
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+        
+        .pr-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .pr-status {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+        
+        .pr-merged { background: #8957e5; }
+        .pr-open { background: #3fb950; }
+    </style>
+</head>
+<body>
+    <div class="slide-counter"><span id="current">1</span> / <span id="total">21</span></div>
+
+    <!-- SLIDE 1: Title & Welcome -->
+    <div class="slide-container active dark-bg" style="">
+        <div class="p-8 h-full flex flex-col justify-center items-center relative">
+            
+            <div style="text-align: center; z-index: 2; margin-top: -2rem;">
+                <div style="display: inline-block; border: 1px solid var(--orange); padding: 0.5rem 1.5rem; border-radius: 50px; margin-bottom: 2rem; background: rgba(252,103,54,0.1);">
+                    <p style="font-weight: 700; letter-spacing: 0.2em; font-size: 0.9rem; color: var(--orange); margin: 0;">AI CLUB PRESENTS</p>
+                </div>
+                
+                <h1 style="font-size: 7rem; line-height: 0.9; margin-bottom: 1.5rem; letter-spacing: -0.03em;">
+                    GITHUB<br>
+                    <span style="color: transparent; -webkit-text-stroke: 2px var(--white); opacity: 0.8;">WORKSHOP</span>
+                </h1>
+                
+                <p style="font-size: 1.4rem; font-weight: 300; opacity: 0.7; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+                    Stop losing code. Start traveling through time.
+                </p>
+            </div>
+            
+            <div style="position: absolute; bottom: 3rem; width: 100%; display: flex; justify-content: center; gap: 4rem; opacity: 0.8;">
+                <div style="display: flex; align-items: center; gap: 0.8rem;">
+                    <span style="font-size: 1.5rem;">⏱️</span>
+                    <span style="font-weight: 600;">2 Hours</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.8rem;">
+                    <span style="font-size: 1.5rem;">⚡</span>
+                    <span style="font-weight: 600;">Interactive</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.8rem;">
+                    <span style="font-size: 1.5rem;">🚀</span>
+                    <span style="font-weight: 600;">Hands-on</span>
+                </div>
+            </div>
+            
+            <img src="images/obelisk.png" class="obelisk" style="right: -15%; top: 20%; width: 70%;pointer-events: none;" alt="">
+        </div>
+    </div>
+
+    <!-- SLIDE 2: Meet the Team -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full h-full flex items-center justify-center">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; width: 100%; max-width: 1200px; align-items: center;">
+                
+                <!-- Speaker Profile (Left) -->
+                <div>
+                    <h3 style="letter-spacing: 0.2em; color: var(--orange); margin-bottom: 2rem; opacity: 0.8;">FLIGHT COMMANDER</h3>
+                    <div style="background: linear-gradient(145deg, #1c1c1c, #252525); border: 1px solid rgba(255,255,255,0.08); border-radius: 30px; padding: 2rem 1rem; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+                        <div style="width: 150px; height: 150px; margin: 0 auto 2rem; padding: 5px; border: 2px dashed var(--orange); border-radius: 50%;">
+                            <img src="images/chest.png" alt="Speaker" style="width: 100%; height: 100%; border-radius: 50%; background: #2a2a2a;">
+                        </div>
+                        <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Oybek Odilov</h2>
+                        <p style="color: var(--orange); font-weight: 600; margin-bottom: 2rem;">Senior Software Engineer</p>
+                        <p style="opacity: 0.7; font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem;">
+                            "+5 years of experience with Git, I've merged conflicts you wouldn't believe and restored repos literally from computer memory."
+                        </p>
+                        <div style="padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center; gap: 2rem;">
+                            <i class="devicon-php-plain" style="font-size: 2.5rem;" title="PHP"></i>
+                            <i class="devicon-git-plain" style="font-size: 2.5rem;" title="Git"></i>
+                            <i class="devicon-github-original" style="font-size: 2.5rem;" title="GitHub"></i>
+                            <i class="devicon-bash-plain" style="font-size: 2.5rem;" title="Terminal"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crew Specs (Right) -->
+                <div style="display: flex; flex-direction: column; gap: 3rem;">
+                    
+                    <!-- Tech Support -->
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem;">
+                            <div style="width: 60px; height: 60px; background: rgba(0,255,255,0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--teal);">🛠️</div>
+                            <div>
+                                <h3 style="font-size: 1.8rem; margin: 0;">Support Crew</h3>
+                                <p style="color: var(--teal); opacity: 0.8; margin: 0;">Ground Control</p>
+                            </div>
+                        </div>
+                        <p style="font-size: 1.1rem; opacity: 0.7; padding-left: 5.5rem;">Here to help you install Git, fix VS Code, and un-break your terminal.</p>
+                    </div>
+
+                    <!-- Participants -->
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem;">
+                            <div style="width: 60px; height: 60px; background: rgba(63,185,80,0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #3fb950;">👨‍🚀</div>
+                            <div>
+                                <h3 style="font-size: 1.8rem; margin: 0;">Cadets (You)</h3>
+                                <p style="color: #3fb950; opacity: 0.8; margin: 0;">Time Travelers</p>
+                            </div>
+                        </div>
+                        <p style="font-size: 1.1rem; opacity: 0.7; padding-left: 5.5rem;">Your mission: Survive the merge conflicts and save the timeline.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: The Horror Story Title -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 flex flex-col justify-center items-center text-center w-full">
+            <div style="position: relative; width: max-content;">
+                <div style="position: absolute; top: -2.5rem; right: -2.5rem; font-size: 5rem; transform: rotate(30deg); text-shadow: 0 10px 20px rgba(0,0,0,0.5);">😱</div>
+                <p style="font-weight: 600; letter-spacing: 0.2em; margin-bottom: 1rem; color: #f85149;">⚠️ WARNING</p>
+                <h1 style="font-size: 5rem;">THE HORROR<br><span class="text-orange">STORY</span></h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: File Chaos 1 - The Beginning -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full flex justify-center items-center h-full">
+            <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: center; max-width: 1200px;">
+                <div>
+                    <h3 style="margin-bottom: 1rem;">Chapter 1</h3>
+                    <h2 class="text-orange" style="margin-bottom: 1.5rem;">The Innocent Beginning</h2>
+                    <p style="margin-bottom: 2rem; opacity: 0.9;">You start a new project. Life is simple. You have ONE file.</p>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <div class="file-icon highlighted">📄 project.py</div>
+                        <span style="opacity: 0.7; font-style: italic;">"This is fine..."</span>
+                    </div>
+                </div>
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="terminal-dot" style="background: #ff5f56;"></div>
+                        <div class="terminal-dot" style="background: #ffbd2e;"></div>
+                        <div class="terminal-dot" style="background: #27ca40;"></div>
+                        <span style="margin-left: 1rem; opacity: 0.7; font-size: 0.85rem;">project.py</span>
+                    </div>
+                    <div class="terminal-content" style="font-size: 0.95rem;">
+                        <span class="comment"># My awesome AI project</span><br>
+                        <span class="keyword">def</span> <span class="function">predict</span>(data):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> model.run(data)<br><br>
+                        <span class="keyword">def</span> <span class="function">train</span>():<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;model.fit(dataset)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">print</span>(<span class="string">"Training complete!"</span>)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: File Chaos 2 - The Changes -->
+    <div class="slide-container light-bg">
+        <div class="p-8 w-full flex justify-center items-center h-full">
+            <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: center; max-width: 1200px;">
+                <div>
+                    <h3 style="margin-bottom: 1rem; color: var(--black);">Chapter 2</h3>
+                    <h2 class="text-orange" style="margin-bottom: 1.5rem;">The "Quick Fix"</h2>
+                    <p style="margin-bottom: 1.5rem; color: var(--black);">Your boss wants changes. You panic.</p>
+                    <p style="margin-bottom: 2rem; color: var(--black); font-style: italic; opacity: 0.8;">"Let me just make a backup first... just in case..."</p>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div class="file-icon" style="opacity: 0.5;">📄 project.py</div>
+                        <div class="file-icon highlighted">📄 project_v2.py</div>
+                    </div>
+                </div>
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="terminal-dot" style="background: #ff5f56;"></div>
+                        <div class="terminal-dot" style="background: #ffbd2e;"></div>
+                        <div class="terminal-dot" style="background: #27ca40;"></div>
+                        <span style="margin-left: 1rem; opacity: 0.7; font-size: 0.85rem;">project_v2.py</span>
+                    </div>
+                    <div class="terminal-content" style="font-size: 0.95rem;">
+                        <span class="comment"># My awesome AI project v2</span><br>
+                        <span class="comment"># TODO: fix this later</span><br>
+                        <span class="keyword">def</span> <span class="function">predict</span>(data):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># new logic here</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> model.run(data * 2)<br><br>
+                        <span class="keyword">def</span> <span class="function">train</span>():<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># old version backup</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;model.fit(new_dataset)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: File Chaos 3 - The Disaster -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full flex flex-col justify-center items-center h-full">
+            <h3 style="margin-bottom: 0.5rem;">Chapter 3</h3>
+            <h2 class="text-orange" style="margin-bottom: 2rem;">THE NIGHTMARE</h2>
+            <p style="margin-bottom: 2rem; text-align: center; max-width: 600px; opacity: 0.9;">3 weeks later. Deadline tomorrow. You need the version that "worked on Tuesday"...</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 900px; margin-bottom: 2rem;">
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project.py</div>
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project_v2.py</div>
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project_final.py</div>
+                <div class="file-icon" style="background: rgba(248,81,73,0.3); color: var(--white);">📄 project_FINAL.py</div>
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project_backup.py</div>
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project_OLD.py</div>
+                <div class="file-icon highlighted" style="animation: pulse 1s infinite;">📄 final_v2_REAL_final.py</div>
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project_NEW.py</div>
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project_v3_test.py</div>
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project_USE_THIS.py</div>
+                <div class="file-icon" style="background: rgba(248,81,73,0.3); color: var(--white);">📄 project_BROKEN.py</div>
+                <div class="file-icon" style="background: rgba(255,255,255,0.1); color: var(--white);">📄 project_copy(1).py</div>
+            </div>
+            
+            <div style="background: rgba(248,81,73,0.2); padding: 1.5rem 2rem; border-radius: 12px; border: 2px solid #f85149; text-align: center;">
+                <p style="color: #f85149; font-weight: 700; font-size: 1.3rem; margin: 0;">😱 WHICH ONE IS THE REAL ONE?!</p>
+                <p style="color: var(--white); opacity: 0.8; margin-top: 0.5rem; font-size: 0.95rem;">Spoiler: Nobody knows. The original is gone forever.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: Introducing Git -->
+    <div class="slide-container light-bg">
+        <div class="p-8 flex flex-col justify-center" style="width: 55%; z-index: 1;">
+            <div style="width: fit-content;display: inline-block; border: 1px solid var(--orange); padding: 0.5rem 1.5rem; border-radius: 50px; margin-bottom: 2rem; background: rgba(252,103,54,0.1);">
+                <p style="font-weight: 700; letter-spacing: 0.2em; font-size: 0.9rem; color: var(--orange); margin: 0;">THE SOLUTION</p>
+            </div>
+            <h1 style="margin-top: -1rem"><img src="images/Git-Logo-1788C.webp" style="width: 10rem; margin-right: 1rem;" alt="Git"></h1>
+            <p style="font-size: 1.2rem; max-width: 600px; margin-bottom: 2rem;">A free and open source <strong>distributed version control system</strong> designed to handle everything from small to very large projects with speed and efficiency.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem; max-width: 600px;">
+                <div style="display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1rem; background: rgba(0,0,0,0.05); border-radius: 8px;">
+                    <span style="font-size: 1.5rem;">🕐</span>
+                    <div>
+                        <strong>Created in 2005</strong>
+                        <p style="font-size: 0.85rem; opacity: 0.7; margin: 0;">by Linus Torvalds (creator of Linux)</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1rem; background: rgba(0,0,0,0.05); border-radius: 8px;">
+                    <span style="font-size: 1.5rem;">🌍</span>
+                    <div>
+                        <strong>100M+ developers</strong>
+                        <p style="font-size: 0.85rem; opacity: 0.7; margin: 0;">use Git worldwide</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1rem; background: rgba(0,0,0,0.05); border-radius: 8px;">
+                    <span style="font-size: 1.5rem;">🏢</span>
+                    <div>
+                        <strong>Industry Standard</strong>
+                        <p style="font-size: 0.85rem; opacity: 0.7; margin: 0;">Used by Google, Microsoft, Meta, Amazon...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="obelisk" style="display: flex; justify-content: center; align-items: center;">
+            <img src="images/obelisk.png" style="width: 100%; height: auto;" alt="obelisk">
+            <img src="images/git-flow.png" style="position: absolute; width: 80%; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 12px" alt="Git Flow">
+        </div>
+    </div>
+
+    <!-- SLIDE 9: Git as Time Machine -->
+    <div class="slide-container light-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <h3 style="margin-bottom: 0.5rem; color: var(--black);">GIT IS YOUR</h3>
+                <h2 class="text-orange">TIME MACHINE ⏰</h2>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 80px 1fr; gap: 2rem; max-width: 1100px; margin: 0 auto;">
+                <!-- Without Git -->
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+                        <span style="font-size: 1.5rem;">❌</span>
+                        <h4 style="color: #f85149; margin: 0;">Without Git</h4>
+                    </div>
+                    <div style="background: rgba(248,81,73,0.1); border-radius: 12px; padding: 1.5rem; border: 2px dashed rgba(248,81,73,0.3);">
+                        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                            <div class="file-icon" style="background: rgba(248,81,73,0.2); display: flex; align-items: center; gap: 0.5rem;">📁 project_backup_jan/</div>
+                            <div class="file-icon" style="background: rgba(248,81,73,0.2); display: flex; align-items: center; gap: 0.5rem;">📁 project_backup_feb/</div>
+                            <div class="file-icon" style="background: rgba(248,81,73,0.2); display: flex; align-items: center; gap: 0.5rem;">📁 project_FINAL/</div>
+                            <div class="file-icon" style="background: rgba(248,81,73,0.2); display: flex; align-items: center; gap: 0.5rem;">📁 project_REAL_FINAL/</div>
+                            <div class="file-icon" style="background: rgba(248,81,73,0.2); display: flex; align-items: center; gap: 0.5rem;">📁 project_USE_THIS_ONE/</div>
+                        </div>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; color: #f85149; text-align: center; font-style: italic;">"Which folder was it again...?"</p>
+                    </div>
+                </div>
+                
+                <!-- VS -->
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 2rem; font-weight: 900; color: var(--black);">VS</span>
+                </div>
+                
+                <!-- With Git -->
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+                        <span style="font-size: 1.5rem;">✅</span>
+                        <h4 style="color: #3fb950; margin: 0;">With Git</h4>
+                    </div>
+                    <div style="background: rgba(63,185,80,0.1); border-radius: 12px; padding: 1.5rem; border: 2px solid rgba(63,185,80,0.3);">
+                        <div class="file-icon" style="background: rgba(63,185,80,0.2); margin-bottom: 1rem; font-weight: 700;">📁 project/</div>
+                        <div style="position: relative; padding-left: 1.5rem; border-left: 3px solid #3fb950;">
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--black);">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="width: 10px; height: 10px; background: #3fb950; border-radius: 50%; margin-left: -1.85rem;"></span>
+                                    <code style="font-size: 0.75rem; opacity: 0.7;">a1b2c3d</code> Add login feature
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="width: 10px; height: 10px; background: #3fb950; border-radius: 50%; margin-left: -1.85rem;"></span>
+                                    <code style="font-size: 0.75rem; opacity: 0.7;">e4f5g6h</code> Fix API bug
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="width: 10px; height: 10px; background: #3fb950; border-radius: 50%; margin-left: -1.85rem;"></span>
+                                    <code style="font-size: 0.75rem; opacity: 0.7;">i7j8k9l</code> Update UI design
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="width: 10px; height: 10px; background: #3fb950; border-radius: 50%; margin-left: -1.85rem;"></span>
+                                    <code style="font-size: 0.75rem; opacity: 0.7;">m0n1o2p</code> Add database
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="width: 10px; height: 10px; background: var(--orange); border-radius: 50%; margin-left: -1.85rem;"></span>
+                                    <code style="font-size: 0.75rem; opacity: 0.7;">q3r4s5t</code> Initial commit 🎉
+                                </div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 1rem; font-size: 0.85rem; color: #3fb950; text-align: center; font-weight: 600;">"Go back to any point in time!"</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; text-align: center;">
+                <p style="color: var(--black); font-size: 1.1rem;"><strong>One folder. Complete history. Zero confusion.</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 10: Collaboration -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full flex flex-col justify-center items-center h-full">
+            <h3 style="margin-bottom: 0.5rem;">BUILT FOR</h3>
+            <h2 class="text-orange" style="margin-bottom: 2rem;">TEAM COLLABORATION 🤝</h2>
+            <p style="max-width: 700px; text-align: center; margin-bottom: 3rem; opacity: 0.9;">Multiple developers can work on the same project simultaneously. Changes are tracked, merged, and conflicts are resolved automatically.</p>
+            
+            <div style="display: flex; justify-content: center; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem;">
+                <div class="card" style="padding: 1.5rem 2rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem; text-align: center;">👩‍💻</div>
+                    <p style="text-align: center; font-size: 0.9rem;">Alice</p>
+                    <p style="font-size: 0.7rem; opacity: 0.6; text-align: center;">Frontend</p>
+                </div>
+                <div class="card" style="padding: 1.5rem 2rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem; text-align: center;">👨‍💻</div>
+                    <p style="text-align: center; font-size: 0.9rem;">Bob</p>
+                    <p style="font-size: 0.7rem; opacity: 0.6; text-align: center;">Backend</p>
+                </div>
+                <div style="font-size: 1.5rem; color: var(--orange);">⟷</div>
+                <div class="card" style="padding: 1.5rem 3rem; background: linear-gradient(135deg, var(--orange), #ff9966);">
+                    <div style="font-size: 4rem; margin-bottom: 0.5rem; text-align: center;"><i class="devicon-github-original" style="color: #1c1c1c"></i></div>
+                    <p style="text-align: center; font-size: 1.2rem; font-weight: 700; color: var(--black);">GitHub</p>
+                    <p style="font-size: 1rem; color: var(--black); opacity: 0.8; text-align: center;">Central Repository</p>
+                </div>
+                <div style="font-size: 1.5rem; color: var(--orange);">⟷</div>
+                <div class="card" style="padding: 1.5rem 2rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem; text-align: center;">👩‍💻</div>
+                    <p style="text-align: center; font-size: 0.9rem;">Carol</p>
+                    <p style="font-size: 0.7rem; opacity: 0.6; text-align: center;">DevOps</p>
+                </div>
+                <div class="card" style="padding: 1.5rem 2rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem; text-align: center;">👨‍💻</div>
+                    <p style="text-align: center; font-size: 0.9rem;">Dave</p>
+                    <p style="font-size: 0.7rem; opacity: 0.6; text-align: center;">Testing</p>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; opacity: 0.8;">
+                    <span style="color: #3fb950;">✓</span> Track all changes
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; opacity: 0.8;">
+                    <span style="color: #3fb950;">✓</span> Automatic backups
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; opacity: 0.8;">
+                    <span style="color: #3fb950;">✓</span> Merge code safely
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; opacity: 0.8;">
+                    <span style="color: #3fb950;">✓</span> Review before deploy
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 10.5: GitHub as a Hosting Hub — Live Activity -->
+    <div class="slide-container dark-bg" id="github-hub-slide">
+        <div class="p-8 w-full h-full flex flex-col justify-center items-center">
+            <!-- Header -->
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 0.5rem; opacity: 0.7;">GITHUB IS A</h3>
+                <h2 class="text-orange" style="margin-bottom: 0.5rem;">REAL-TIME HOSTING PLATFORM 🌐</h2>
+                <p style="max-width: 700px; margin: 0 auto; opacity: 0.8;">Right now, millions of developers around the world are pushing code, opening pull requests, reviewing, and merging — all at the same time.</p>
+            </div>
+
+            <!-- Central GitHub Hub + Radiating Activity -->
+            <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; max-width: 1100px; width: 100%;">
+
+                <!-- Left: Activity Feed -->
+                <div id="activity-feed-left" style="display: flex; flex-direction: column; gap: 0.7rem;">
+                    <div class="pr-card" style="animation: fadeInUp 0.5s 0.2s both;">
+                        <div class="pr-status pr-open"></div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 600;">👩‍💻 Alice <span style="opacity: 0.5; font-weight: 400;">pushed to</span> <span class="text-orange">main</span></div>
+                            <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 2px;">feat: add login page — 3 files changed</div>
+                        </div>
+                    </div>
+                    <div class="pr-card" style="animation: fadeInUp 0.5s 0.5s both;">
+                        <div class="pr-status pr-merged"></div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 600;">👨‍💻 Bob <span style="opacity: 0.5; font-weight: 400;">merged PR</span> <span style="color: #a371f7;">#42</span></div>
+                            <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 2px;">fix: resolve API timeout issue</div>
+                        </div>
+                    </div>
+                    <div class="pr-card" style="animation: fadeInUp 0.5s 0.8s both;">
+                        <div class="pr-status pr-open"></div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 600;">👩‍💻 Carol <span style="opacity: 0.5; font-weight: 400;">opened PR</span> <span style="color: #3fb950;">#43</span></div>
+                            <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 2px;">feat: dark mode support</div>
+                        </div>
+                    </div>
+                    <div class="pr-card" style="animation: fadeInUp 0.5s 1.1s both;">
+                        <div class="pr-status" style="background: #e3b341;"></div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 600;">🤖 CI Bot <span style="opacity: 0.5; font-weight: 400;">running</span> <span style="color: #e3b341;">tests...</span></div>
+                            <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 2px;">12/15 checks passed</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center: GitHub Icon Hub -->
+                <div style="text-align: center; position: relative;display: flex;flex-direction: column;align-items: center">
+                    <div style="width: 140px; height: 140px; border-radius: 50%; background: linear-gradient(135deg, var(--orange), #ff9966); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 60px rgba(252,103,54,0.3), 0 0 120px rgba(252,103,54,0.1); animation: pulse 3s infinite;">
+                        <i class="devicon-github-original" style="font-size: 5rem; color: var(--black);"></i>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(63,185,80,0.2); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; color: #3fb950; font-weight: 700;">
+                            <span style="width: 6px; height: 6px; background: #3fb950; border-radius: 50%; animation: pulse 1s infinite;"></span>
+                            100M+ DEVS ONLINE
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: More Activity -->
+                <div id="activity-feed-right" style="display: flex; flex-direction: column; gap: 0.7rem;">
+                    <div class="pr-card" style="animation: fadeInUp 0.5s 0.3s both;">
+                        <div class="pr-status" style="background: #58a6ff;"></div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 600;">👨‍💻 Dave <span style="opacity: 0.5; font-weight: 400;">forked</span> <span style="color: #58a6ff;">ai-project</span></div>
+                            <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 2px;">Starting a contribution</div>
+                        </div>
+                    </div>
+                    <div class="pr-card" style="animation: fadeInUp 0.5s 0.6s both;">
+                        <div class="pr-status pr-merged"></div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 600;">👩‍💻 Eve <span style="opacity: 0.5; font-weight: 400;">reviewed</span> <span style="color: #a371f7;">#41</span></div>
+                            <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 2px;">✅ Approved — "Looks great!"</div>
+                        </div>
+                    </div>
+                    <div class="pr-card" style="animation: fadeInUp 0.5s 0.9s both;">
+                        <div class="pr-status pr-open"></div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 600;">👨‍💻 Frank <span style="opacity: 0.5; font-weight: 400;">pushed to</span> <span class="text-orange">feature/ui</span></div>
+                            <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 2px;">refactor: clean up components — 8 files</div>
+                        </div>
+                    </div>
+                    <div class="pr-card" style="animation: fadeInUp 0.5s 1.2s both;">
+                        <div class="pr-status" style="background: #f85149;"></div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 600;">👩‍💻 Grace <span style="opacity: 0.5; font-weight: 400;">opened issue</span> <span style="color: #f85149;">#128</span></div>
+                            <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 2px;">bug: crash on empty input</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Stats -->
+            <div style="display: flex; gap: 3rem; margin-top: 2rem; flex-wrap: wrap; justify-content: center;">
+                <div style="text-align: center;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--orange);">3.5B+</div>
+                    <div style="font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.1em;">Contributions/Year</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: #3fb950;">400M+</div>
+                    <div style="font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.1em;">Repositories</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: #a371f7;">100M+</div>
+                    <div style="font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.1em;">Developers</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: #58a6ff;">90%</div>
+                    <div style="font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.1em;">Fortune 100 Use It</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 11: The Workflow -->
+    <div class="slide-container orange-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <h4 style="margin-bottom: 0.5rem; text-align: center;">THE GIT LIFECYCLE</h4>
+            <h2 style="margin-bottom: 3rem; text-align: center;">WORKFLOW</h2>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; max-width: 1200px; margin: 0 auto;">
+                <div class="card card-dark text-center" style="flex: 1; padding: 1.5rem 1rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏗️</div>
+                    <h4 style="color: var(--white); font-size: 0.95rem;">Init / Clone</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.3rem;">Create or download</p>
+                </div>
+                <div style="text-align: center;">
+                    <div class="workflow-arrow" style="color: var(--black); font-size: 1.5rem;">→</div>
+                </div>
+                <div class="card card-dark text-center" style="flex: 1; padding: 1.5rem 1rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📂</div>
+                    <h4 style="color: var(--white); font-size: 0.95rem;">Working Directory</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.3rem;">Your local files</p>
+                </div>
+                <div style="text-align: center;">
+                    <div class="workflow-arrow" style="color: var(--black); font-size: 1.5rem;">→</div>
+                    <p style="font-size: 0.7rem; margin-top: 0.3rem; opacity: 0.8; font-weight: 600;">git add</p>
+                </div>
+                <div class="card card-dark text-center" style="flex: 1; padding: 1.5rem 1rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📦</div>
+                    <h4 style="color: var(--white); font-size: 0.95rem;">Staging Area</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.3rem;">Ready to commit</p>
+                </div>
+                <div style="text-align: center;">
+                    <div class="workflow-arrow" style="color: var(--black); font-size: 1.5rem;">→</div>
+                    <p style="font-size: 0.7rem; margin-top: 0.3rem; opacity: 0.8; font-weight: 600;">git commit</p>
+                </div>
+                <div class="card card-dark text-center" style="flex: 1; padding: 1.5rem 1rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💾</div>
+                    <h4 style="color: var(--white); font-size: 0.95rem;">Local Repo</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.3rem;">Saved history</p>
+                </div>
+                <div style="text-align: center;">
+                    <div class="workflow-arrow" style="color: var(--black); font-size: 1.5rem;">→</div>
+                    <p style="font-size: 0.7rem; margin-top: 0.3rem; opacity: 0.8; font-weight: 600;">git push</p>
+                </div>
+                <div class="card card-dark text-center" style="flex: 1; padding: 1.5rem 1rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">☁️</div>
+                    <h4 style="color: var(--white); font-size: 0.95rem;">Remote Repo</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.3rem;">GitHub/Cloud</p>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 2rem; font-weight: 600;">Init / Clone → Edit → Stage → Commit → Push</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 12: git init -->
+    <div class="slide-container light-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <div class="split-layout" style="gap: 4rem; align-items: center;">
+                <div>
+                    <h4 class="text-orange" style="margin-bottom: 0.5rem;">FIRST THINGS FIRST</h4>
+                    <h2 class="text-black" style="margin-bottom: 1.5rem;">Starting a Repo</h2>
+                    <p style="margin-bottom: 2rem; color: var(--black);">Before you can track anything, you need a Git repository. Two ways to get one:</p>
+
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div style="background: var(--white); padding: 1.2rem 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+                            <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.5rem;">
+                                <div class="number-badge badge-orange" style="width: 36px; height: 36px; font-size: 0.9rem; border-radius: 8px;">1</div>
+                                <h4 style="margin: 0; font-size: 1rem;">Create on GitHub + Clone</h4>
+                            </div>
+                            <p style="font-size: 0.9rem; color: var(--black); opacity: 0.7; margin: 0; padding-left: 3.2rem;">Create a repo on github.com, then <code>git clone</code> it to your machine</p>
+                        </div>
+                        <div style="background: var(--white); padding: 1.2rem 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+                            <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.5rem;">
+                                <div class="number-badge" style="background: var(--black); color: var(--white); width: 36px; height: 36px; font-size: 0.9rem; border-radius: 8px;">2</div>
+                                <h4 style="margin: 0; font-size: 1rem;">git init (local)</h4>
+                            </div>
+                            <p style="font-size: 0.9rem; color: var(--black); opacity: 0.7; margin: 0; padding-left: 3.2rem;">Turn any folder on your computer into a Git repo</p>
+                        </div>
+                    </div>
+
+                    <div class="code-block" style="margin-top: 1.5rem;">
+                        <span class="comment"># Option 2: init locally</span><br>
+                        <span class="keyword">$</span> mkdir my-project && cd my-project<br>
+                        <span class="keyword">$</span> git init<br>
+                        <span class="success-text">Initialized empty Git repository</span>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">🏗️ → 📂</div>
+                    <p style="color: var(--black); opacity: 0.7;">Set up your project first</p>
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(252,103,54,0.1); border-radius: 8px; border-left: 4px solid var(--orange);">
+                        <strong style="color: var(--black);">Today we'll use Option 1</strong><br>
+                        <span style="font-size: 0.85rem; color: var(--black); opacity: 0.7;">Create on GitHub, then clone</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 13: git clone -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <div class="split-layout" style="gap: 4rem; align-items: center;">
+                <div>
+                    <h4 class="text-orange" style="margin-bottom: 0.5rem;">COMMAND #1</h4>
+                    <h2 style="margin-bottom: 1.5rem;">git clone</h2>
+                    <p style="margin-bottom: 2rem;">Download a project from the cloud to your computer. Like copying a folder from the internet!</p>
+                    <div class="code-block">
+                        <span class="keyword">$</span> git clone https://github.com/avinmaster/ai-club-workflow.git
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 6rem; margin-bottom: 1rem;">☁️ → 📂</div>
+                    <p style="opacity: 0.7;">Cloud to your computer</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 13: git add -->
+    <div class="slide-container light-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <div class="split-layout" style="gap: 4rem; align-items: center;">
+                <div>
+                    <h4 class="text-orange" style="margin-bottom: 0.5rem;">COMMAND #2</h4>
+                    <h2 class="text-black" style="margin-bottom: 1.5rem;">git add</h2>
+                    <p style="margin-bottom: 2rem; color: var(--black);">Stage your changes. Like putting items into a box before sealing it for shipping.</p>
+                    <div class="code-block">
+                        <span class="keyword">$</span> git add .<br>
+                        <span class="comment"># or specific file:</span><br>
+                        <span class="keyword">$</span> git add about-cadets.md
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">📄 → 📦</div>
+                    <p style="color: var(--black); opacity: 0.7;">Put items in the box</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 14: git commit -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <div class="split-layout" style="gap: 4rem; align-items: center;">
+                <div>
+                    <h4 class="text-orange" style="margin-bottom: 0.5rem;">COMMAND #3</h4>
+                    <h2 style="margin-bottom: 1.5rem;">git commit</h2>
+                    <p style="margin-bottom: 2rem;">Save your changes with a message. Like sealing the box and writing a label on it!</p>
+                    <div class="code-block">
+                        <span class="keyword">$</span> git commit -m <span class="string">"Add new feature"</span>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(252,103,54,0.2); border-radius: 8px; border-left: 4px solid var(--orange);">
+                        <strong>⚡ Pro Tip:</strong> Write clear commit messages! Your future self will thank you.
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">📦 → 🏷️</div>
+                    <p style="opacity: 0.7;">Seal and label the box</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 15: git push -->
+    <div class="slide-container orange-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <div class="split-layout" style="gap: 4rem; align-items: center;">
+                <div>
+                    <h4 style="margin-bottom: 0.5rem;">COMMAND #4</h4>
+                    <h2 style="margin-bottom: 1.5rem;">git push</h2>
+                    <p style="margin-bottom: 2rem;">Send your commits to the cloud. Like the moving truck taking your boxes to the warehouse!</p>
+                    <div class="code-block">
+                        <span class="keyword">$</span> git push origin main
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">📦 → 🚚 → ☁️</div>
+                    <p style="color: var(--black); opacity: 0.8;">Ship to the cloud!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 16: .gitignore -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <div class="split-layout" style="gap: 4rem; align-items: center;">
+                <div>
+                    <h4 class="text-orange" style="margin-bottom: 0.5rem;">BONUS</h4>
+                    <h2 style="margin-bottom: 1.5rem;">.gitignore</h2>
+                    <p style="margin-bottom: 2rem;">Your "Do Not Pack" list. Tell Git to ignore certain files like secrets, cache, or large dependencies.</p>
+                    <div class="code-block">
+                        <span class="comment"># .gitignore file</span><br>
+                        .env<br>
+                        .venv/<br>
+                        node_modules/<br>
+                        *.pyc<br>
+                        __pycache__/
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🚫📄</div>
+                    <p style="opacity: 0.7;">Ignore sensitive/heavy files</p>
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(248,81,73,0.2); border-radius: 8px;">
+                        <strong>⚠️ Never commit:</strong><br>
+                        API keys, passwords, .env files!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 17: What is GitHub -->
+    <div class="slide-container light-bg">
+        <div class="p-8 w-full text-center flex flex-col justify-center items-center">
+            <h4 style="margin-bottom: 0.5rem;">GIT VS GITHUB</h4>
+            <h2 class="text-orange" style="margin-bottom: 3rem;">What's the Difference?</h2>
+            <div class="grid-3" style="max-width: 1000px;">
+                <div class="card" style="background: var(--white);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="devicon-git-plain" style="color: var(--orange)"></i></div>
+                    <h4 style="margin-bottom: 1rem;">Git</h4>
+                    <p style="color: var(--black); font-size: 0.95rem;">The tool. Runs on your computer. Tracks changes locally.</p>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--black);">≠</div>
+                <div class="card card-dark">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="devicon-github-original" style="color: #fff"></i></div>
+                    <h4 style="margin-bottom: 1rem; color: var(--white);">GitHub</h4>
+                    <p style="font-size: 0.95rem;">The platform. Cloud hosting + social features + collaboration.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 18: Game 1 Title -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 flex flex-col justify-center" style="width: 55%; z-index: 1;">
+            <p style="font-weight: 600; margin-bottom: 1rem; letter-spacing: 0.1em; opacity: 0.7;">GAME TIME 🎮</p>
+            <h1 style="margin-bottom: 1rem;"><span class="text-orange">ATTENDANCE</span><br>LIST</h1>
+            <p style="font-size: 1.3rem; margin-bottom: 2rem;">Leave your mark! Add your name to the official attendance list using everything you've learned.</p>
+            
+            <a href="https://github.com/XMUM-AI-Club/game1_attendance_list" target="_blank" style="display: inline-flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); padding: 1rem 1.5rem; border-radius: 16px; color: var(--white); text-decoration: none; margin-bottom: 2.5rem; width: fit-content; transition: all 0.3s ease; backdrop-filter: blur(10px);" onmouseover="this.style.transform='translateY(-3px)'; this.style.background='rgba(255,255,255,0.15)'; this.style.borderColor='var(--orange)';" onmouseout="this.style.transform='translateY(0)'; this.style.background='rgba(255,255,255,0.08)'; this.style.borderColor='rgba(255,255,255,0.1)';">
+                <i class="devicon-github-original" style="font-size: 2rem;"></i>
+                <div>
+                    <span style="display: block; font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem;">Official Repository</span>
+                    <span style="font-weight: 700; font-size: 1.1rem; letter-spacing: 0.02em;">game1_attendance_list</span>
+                </div>
+                <span style="font-size: 1.5rem; opacity: 0.5; margin-left: 0.5rem;">↗</span>
+            </a>
+
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <span class="pill-badge pill-orange">Pull Request</span>
+                <span class="pill-badge pill-orange">Fork</span>
+                <span class="pill-badge pill-orange">Clone</span>
+            </div>
+        </div>
+        <img src="images/obelisk.png" class="obelisk" alt="decorative star">
+        <img src="images/game1.png" class="qr-overlay" alt="Attendance List Repo QR">
+    </div>
+
+    <!-- SLIDE 19: Game 1 Instructions -->
+    <div class="slide-container light-bg">
+        <div class="p-8 w-full flex flex-col justify-center h-full">
+            <h3 style="margin-bottom: 0.5rem; text-align: center;">THE ATTENDANCE LIST</h3>
+            <h2 class="text-orange" style="margin-bottom: 2.5rem; text-align: center;">HOW TO PLAY 🎯</h2>
+            
+            <div class="grid-3" style="gap: 2rem; max-width: 1100px; margin: 0 auto;">
+                <div class="card" style="background: var(--white); padding: 2rem;">
+                    <div class="number-badge badge-orange" style="margin: 0 auto 1rem;">1</div>
+                    <h4 style="margin-bottom: 1rem; text-align: center;">FORK & CLONE</h4>
+                    <ul style="color: var(--black); font-size: 0.9rem; padding-left: 1.2rem; line-height: 1.8;">
+                        <li>Team leader <strong>forks</strong> the repo</li>
+                        <li>Go to Settings → Collaborators</li>
+                        <li>Add all teammates</li>
+                        <li>Everyone <strong>clones</strong> the fork</li>
+                    </ul>
+                </div>
+                <div class="card card-dark" style="padding: 2rem;">
+                    <div class="number-badge" style="background: var(--white); color: var(--black); margin: 0 auto 1rem;">2</div>
+                    <h4 style="margin-bottom: 1rem; text-align: center; color: var(--white);">ADD YOUR FILE</h4>
+                    <ul style="font-size: 0.9rem; padding-left: 1.2rem; line-height: 1.8;">
+                        <li>Open <code style="background: rgba(255,255,255,0.1);">attendance/</code> folder</li>
+                        <li>Create <code style="background: rgba(255,255,255,0.1);">[team-name].txt</code></li>
+                        <li>Write <strong>team members' names</strong></li>
+                        <li>Save the file 💾</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: var(--white); padding: 2rem;">
+                    <div class="number-badge badge-orange" style="margin: 0 auto 1rem;">3</div>
+                    <h4 style="margin-bottom: 1rem; text-align: center;">COMMIT & PUSH</h4>
+                    <ul style="color: var(--black); font-size: 0.9rem; padding-left: 1.2rem; line-height: 1.8;">
+                        <li><code>git add .</code></li>
+                        <li><code>git commit -m "message"</code></li>
+                        <li><code>git push</code></li>
+                        <li>Watch your team appear! 🎉</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="terminal" style="margin-top: 2rem; max-width: 650px; margin-left: auto; margin-right: auto;">
+                <div class="terminal-header">
+                    <div class="terminal-dot" style="background: #ff5f56;"></div>
+                    <div class="terminal-dot" style="background: #ffbd2e;"></div>
+                    <div class="terminal-dot" style="background: #27ca40;"></div>
+                    <span style="margin-left: 1rem; opacity: 0.7; font-size: 0.8rem;">Terminal</span>
+                </div>
+                <div class="terminal-content" style="font-size: 0.9rem;">
+                    <span class="keyword">$</span> git add .<br>
+                    <span class="keyword">$</span> git commit -m <span class="string">"Add attendance for Team Alpha"</span><br>
+                    <span class="keyword">$</span> git push<br>
+                    <span class="success-text">✓ Successfully pushed to origin/main</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 20: Game 1 Phase 2 - The Challenge -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full h-full flex flex-col justify-center items-center text-center">
+            <span style="font-weight: 700; font-size: 0.9rem; letter-spacing: 0.15em; opacity: 0.6; margin-bottom: 0.5rem;">PHASE 2</span>
+            <h2 style="margin-bottom: 0.5rem;">FASTEST <span class="text-orange">FINGERS</span></h2>
+            <p style="margin-bottom: 2.5rem; max-width: 600px; opacity: 0.8;">Everyone will edit the <strong>same file</strong> at the same time. Only the fastest person will push successfully!</p>
+
+            <div class="grid-3" style="gap: 2rem; max-width: 1000px; width: 100%; margin-bottom: 2.5rem;">
+                <div class="card card-dark" style="padding: 2rem; text-align: center;">
+                    <div class="number-badge badge-orange" style="margin: 0 auto 1rem;">1</div>
+                    <h4 style="margin-bottom: 0.8rem;">OPEN THE FILE</h4>
+                    <p style="font-size: 0.9rem; opacity: 0.8; margin: 0;">Everyone opens<br><code style="background: rgba(255,255,255,0.1);">hard_subjects.txt</code></p>
+                </div>
+                <div class="card card-dark" style="padding: 2rem; text-align: center;">
+                    <div class="number-badge badge-orange" style="margin: 0 auto 1rem;">2</div>
+                    <h4 style="margin-bottom: 0.8rem;">CHANGE THE TEXT</h4>
+                    <p style="font-size: 0.9rem; opacity: 0.8; margin: 0;">Replace the text with the <strong>hardest subject</strong> you've ever taken</p>
+                </div>
+                <div class="card card-dark" style="padding: 2rem; text-align: center;">
+                    <div class="number-badge badge-orange" style="margin: 0 auto 1rem;">3</div>
+                    <h4 style="margin-bottom: 0.8rem;">RACE!</h4>
+                    <p style="font-size: 0.9rem; opacity: 0.8; margin: 0;"><code>git add .</code><br><code>git commit -m "msg"</code><br><code>git push</code></p>
+                </div>
+            </div>
+
+            <div style="background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.3); border-radius: 16px; padding: 1.2rem 2rem; max-width: 600px;">
+                <p style="font-size: 1rem; margin: 0; opacity: 0.9;">Got an error? Don't worry — that's a <strong style="color: var(--orange);">merge conflict</strong>. Let's learn how to fix it!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 21: What is a Merge Conflict + How to Fix -->
+    <div class="slide-container light-bg">
+        <div class="p-8 w-full h-full flex flex-col justify-center items-center">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 0.3rem;">WHAT IS A</h3>
+                <h2 class="text-orange" style="margin-bottom: 0.5rem;">MERGE CONFLICT?</h2>
+                <p style="max-width: 650px; color: var(--black); margin: 0 auto;">When <strong>two people change the same line</strong> in the same file, Git doesn't know which version to keep. It asks <strong>you</strong> to decide.</p>
+            </div>
+
+            <!-- Visual: what the file looks like -->
+            <div style="max-width: 700px; width: 100%; margin-bottom: 2rem;">
+                <p style="font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.5rem; color: var(--black); opacity: 0.6; text-align: center;">WHEN YOU OPEN THE FILE, YOU'LL SEE THIS:</p>
+                <div class="terminal" style="text-align: left;">
+                    <div class="terminal-header">
+                        <div class="terminal-dot" style="background: #ff5f56;"></div>
+                        <div class="terminal-dot" style="background: #ffbd2e;"></div>
+                        <div class="terminal-dot" style="background: #27ca40;"></div>
+                        <span style="margin-left: 1rem; opacity: 0.7; font-size: 0.8rem;">hard_subjects.txt</span>
+                    </div>
+                    <div class="terminal-content" style="font-size: 0.95rem; line-height: 1.8;">
+                        <span style="color: #f85149;">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span><br>
+                        <span style="color: #79c0ff;">Calculus</span> <span style="opacity: 0.4;">&larr; your version</span><br>
+                        <span style="color: #8b949e;">=======</span><br>
+                        <span style="color: #79c0ff;">Physics</span> <span style="opacity: 0.4;">&larr; their version</span><br>
+                        <span style="color: #f85149;">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How to fix it -->
+            <div style="max-width: 700px; width: 100%;">
+                <p style="font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.8rem; color: var(--black); opacity: 0.6; text-align: center;">HOW TO FIX IT (3 STEPS):</p>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                    <div style="background: var(--white); padding: 1.2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center;">
+                        <div class="number-badge badge-orange" style="width: 40px; height: 40px; font-size: 1.1rem; margin: 0 auto 0.6rem; border-radius: 10px;">1</div>
+                        <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem;">PICK ONE</h4>
+                        <p style="font-size: 0.8rem; color: var(--black); opacity: 0.7; margin: 0; line-height: 1.4;">Keep the answer you want and <strong>delete everything else</strong> (the arrows, equals, and the other answer)</p>
+                    </div>
+                    <div style="background: var(--white); padding: 1.2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center;">
+                        <div class="number-badge badge-orange" style="width: 40px; height: 40px; font-size: 1.1rem; margin: 0 auto 0.6rem; border-radius: 10px;">2</div>
+                        <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem;">SAVE & COMMIT</h4>
+                        <p style="font-size: 0.8rem; color: var(--black); opacity: 0.7; margin: 0; line-height: 1.4;"><code style="font-size: 0.75rem;">git add .</code><br><code style="font-size: 0.75rem;">git commit -m "fix conflict"</code></p>
+                    </div>
+                    <div style="background: var(--white); padding: 1.2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center;">
+                        <div class="number-badge badge-orange" style="width: 40px; height: 40px; font-size: 1.1rem; margin: 0 auto 0.6rem; border-radius: 10px;">3</div>
+                        <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem;">PUSH AGAIN</h4>
+                        <p style="font-size: 0.8rem; color: var(--black); opacity: 0.7; margin: 0; line-height: 1.4;"><code style="font-size: 0.75rem;">git push</code><br>Now it works!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 22: What is a Pull Request -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full h-full flex flex-col justify-center items-center text-center">
+            <span style="font-weight: 700; font-size: 0.9rem; letter-spacing: 0.15em; opacity: 0.6; margin-bottom: 0.5rem;">PHASE 3</span>
+            <h2 style="margin-bottom: 0.5rem;">WHAT IS A <span class="text-orange">PULL REQUEST</span>?</h2>
+            <p style="margin-bottom: 2.5rem; max-width: 700px; opacity: 0.9; font-size: 1.15rem;">A Pull Request is like <strong>raising your hand</strong> and saying:<br><em>"Hey, I made some changes — can you review and accept them?"</em></p>
+
+            <!-- Visual flow -->
+            <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2.5rem; flex-wrap: wrap; justify-content: center;">
+                <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 1.5rem 2rem; text-align: center; min-width: 200px;">
+                    <p style="font-size: 2rem; margin-bottom: 0.3rem;">👩‍💻</p>
+                    <h4 style="margin-bottom: 0.3rem; font-size: 0.95rem;">YOU</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin: 0;">Made changes in<br>your fork</p>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 0.3rem;">
+                    <span style="font-size: 2.5rem; color: var(--orange);">→</span>
+                    <span style="background: var(--orange); color: var(--white); padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.7rem; font-weight: 700;">"Please accept my changes!"</span>
+                </div>
+                <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 1.5rem 2rem; text-align: center; min-width: 200px;">
+                    <p style="font-size: 2rem; margin-bottom: 0.3rem;">👨‍🏫</p>
+                    <h4 style="margin-bottom: 0.3rem; font-size: 0.95rem;">OWNER</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin: 0;">Reviews your code<br>and merges it</p>
+                </div>
+            </div>
+
+            <!-- How to do it -->
+            <p style="font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 1rem; opacity: 0.5;">LEADER — HOW TO CREATE A PR:</p>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; max-width: 1100px; width: 100%;">
+                <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.3rem; text-align: center;">
+                    <div class="number-badge badge-orange" style="width: 40px; height: 40px; font-size: 1.1rem; margin: 0 auto 0.6rem; border-radius: 10px;">1</div>
+                    <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem;">OPEN YOUR FORK</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin: 0;">Go to your forked repo on GitHub</p>
+                </div>
+                <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.3rem; text-align: center;">
+                    <div class="number-badge badge-orange" style="width: 40px; height: 40px; font-size: 1.1rem; margin: 0 auto 0.6rem; border-radius: 10px;">2</div>
+                    <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem;">CLICK "CONTRIBUTE"</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin: 0;">Then click <strong style="color: #3fb950;">"Open Pull Request"</strong></p>
+                </div>
+                <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.3rem; text-align: center;">
+                    <div class="number-badge badge-orange" style="width: 40px; height: 40px; font-size: 1.1rem; margin: 0 auto 0.6rem; border-radius: 10px;">3</div>
+                    <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem;">WRITE A TITLE</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin: 0;">e.g. <em>"Team Alpha attendance"</em></p>
+                </div>
+                <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.3rem; text-align: center;">
+                    <div class="number-badge badge-orange" style="width: 40px; height: 40px; font-size: 1.1rem; margin: 0 auto 0.6rem; border-radius: 10px;">4</div>
+                    <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem;">CREATE PR</h4>
+                    <p style="font-size: 0.8rem; opacity: 0.6; margin: 0;">Click the green button and <strong>wait for review</strong>!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 22: Game 1 Live Dashboard -->
+    <div class="slide-container dark-bg" id="live-attendance-slide">
+        <div class="p-8 w-full">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3>LIVE ATTENDANCE</h3>
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    LIVE
+                </div>
+            </div>
+            <p style="opacity: 0.7; margin-bottom: 2rem;">Repo: <code>XMUM-AI-Club/game1_attendance_list</code></p>
+            <div id="attendance-board" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;">
+                <!-- Names will appear here via JS -->
+            </div>
+            <div style="position: absolute; bottom: 80px; left: 6rem; display: flex; gap: 2rem; opacity: 0.7;">
+                <span id="connection-status">Connecting...</span>
+                <span id="participant-count">0 Participants</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 21: Game 2 Title -->
+    <div class="slide-container dark-bg" style="justify-content: flex-end;">
+        <div class="p-8 flex flex-col justify-center" style="width: 50%; z-index: 1;">
+            <p style="font-weight: 600; margin-bottom: 1rem; letter-spacing: 0.1em; opacity: 0.7;">GAME 2 🕰️</p>
+            <h1 style="margin-bottom: 1rem;">THE BROKEN<br><span class="text-orange">TIME MACHINE</span></h1>
+            <p style="font-size: 1.3rem; margin-bottom: 2rem;">An intern broke the code 3 months ago. Use your Git detective skills to save the project!</p>
+            
+            <a href="https://github.com/XMUM-AI-Club/game2_time_machine" target="_blank" style="display: inline-flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); padding: 1rem 1.5rem; border-radius: 16px; color: var(--white); text-decoration: none; margin-bottom: 2.5rem; width: fit-content; transition: all 0.3s ease; backdrop-filter: blur(10px);" onmouseover="this.style.transform='translateY(-3px)'; this.style.background='rgba(255,255,255,0.15)'; this.style.borderColor='var(--orange)';" onmouseout="this.style.transform='translateY(0)'; this.style.background='rgba(255,255,255,0.08)'; this.style.borderColor='rgba(255,255,255,0.1)';">
+                <i class="devicon-github-original" style="font-size: 2rem;"></i>
+                <div>
+                    <span style="display: block; font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem;">Official Repository</span>
+                    <span style="font-weight: 700; font-size: 1.1rem; letter-spacing: 0.02em;">game2_time_machine</span>
+                </div>
+                <span style="font-size: 1.5rem; opacity: 0.5; margin-left: 0.5rem;">↗</span>
+            </a>
+
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <span class="pill-badge pill-orange">git blame</span>
+                <span class="pill-badge pill-orange">git log</span>
+                <span class="pill-badge pill-orange">git revert</span>
+            </div>
+        </div>
+        <img src="images/obelisk.png" class="obelisk" alt="decorative star" style="left: -2%; right: auto; transform: translateY(-50%) scaleX(-1);">
+        <img src="images/game2.png" class="qr-overlay" alt="Time Machine Repo QR" style="left: 15%; right: auto;">
+    </div>
+
+    <!-- SLIDE 22: The Crisis -->
+    <div class="slide-container" style="background: linear-gradient(135deg, #1c1c1c 0%, #2d1515 100%);">
+        <div class="p-8 w-full text-center flex flex-col justify-center items-center">
+            <p style="font-weight: 600; letter-spacing: 0.2em; margin-bottom: 1rem; color: #f85149; animation: pulse 1s infinite;">🚨 CRISIS ALERT 🚨</p>
+            <h2 style="margin-bottom: 2rem;">THE CODE IS BROKEN</h2>
+            <div class="terminal" style="max-width: 700px; width: 100%;">
+                <div class="terminal-header">
+                    <div class="terminal-dot" style="background: #ff5f56;"></div>
+                    <div class="terminal-dot" style="background: #ffbd2e;"></div>
+                    <div class="terminal-dot" style="background: #27ca40;"></div>
+                </div>
+                <div class="terminal-content">
+                    <p>$ python main.py</p>
+                    <br>
+                    <p class="error-text">Traceback (most recent call last):</p>
+                    <p class="error-text">&nbsp;&nbsp;File "main.py", line 3, in &lt;module&gt;</p>
+                    <p class="error-text">&nbsp;&nbsp;&nbsp;&nbsp;print(get_warp_speed(2025))</p>
+                    <p class="error-text">&nbsp;&nbsp;File "engine.py", line 2, in get_warp_speed</p>
+                    <p class="error-text">&nbsp;&nbsp;&nbsp;&nbsp;return year / 0</p>
+                    <p class="error-text"><strong>ZeroDivisionError: division by zero</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 23: The Mission -->
+    <div class="slide-container orange-bg">
+        <div class="p-8 w-full h-full flex flex-col justify-center items-center">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <div style="display: inline-block; background: rgba(0,0,0,0.2); padding: 0.5rem 1.5rem; border-radius: 50px; margin-bottom: 1rem;">
+                    <span style="font-weight: 700; font-size: 0.9rem; letter-spacing: 0.1em;">YOUR MISSION</span>
+                </div>
+                <h2 style="font-size: 3.5rem; text-shadow: 0 4px 0 rgba(0,0,0,0.1);">FIX THE TIME MACHINE</h2>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 1300px; gap: 1.5rem;">
+                <!-- Step 1 -->
+                <div class="card card-dark" style="padding: 2rem 1.5rem;">
+                    <div style="width: 50px; height: 50px; background: var(--orange); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; margin-bottom: 1.2rem; box-shadow: 0 5px 15px rgba(252,103,54,0.4);">1</div>
+                    <h3 style="font-size: 1.3rem; margin-bottom: 0.8rem;">INVESTIGATE 🕵️‍♂️</h3>
+                    <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 1.2rem; line-height: 1.5;">Who broke it? Find the bad commit.</p>
+                    <div style="background: rgba(255,255,255,0.1); padding: 0.8rem; border-radius: 8px;">
+                        <code style="color: #ff9966;">git log</code><br>
+                        <code style="color: #ff9966;">git blame engine.py</code>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="card card-dark" style="padding: 2rem 1.5rem;">
+                    <div style="width: 50px; height: 50px; background: #3fb950; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; margin-bottom: 1.2rem; box-shadow: 0 5px 15px rgba(63,185,80,0.4);">2</div>
+                    <h3 style="font-size: 1.3rem; margin-bottom: 0.8rem;">REVERT 🔙</h3>
+                    <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 1.2rem; line-height: 1.5;">Undo the damage without deleting history.</p>
+                    <div style="background: rgba(255,255,255,0.1); padding: 0.8rem; border-radius: 8px;">
+                        <code style="color: #66ff85;">git revert [HASH]</code><br>
+                        <span style="font-size: 0.8rem; opacity: 0.6;">(safe & clean)</span>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="card card-dark" style="padding: 2rem 1.5rem;">
+                    <div style="width: 50px; height: 50px; background: #a371f7; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; margin-bottom: 1.2rem; box-shadow: 0 5px 15px rgba(163,113,247,0.4);">3</div>
+                    <h3 style="font-size: 1.3rem; margin-bottom: 0.8rem;">SECURE 🔒</h3>
+                    <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 1.2rem; line-height: 1.5;">Remove secrets & prevent future leaks.</p>
+                    <div style="background: rgba(255,255,255,0.1); padding: 0.8rem; border-radius: 8px;">
+                        <code style="color: #d2a8ff;">git rm --cached .env</code><br>
+                        <span style="font-size: 0.8rem; opacity: 0.6;">+ create .gitignore</span>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="card card-dark" style="padding: 2rem 1.5rem;">
+                    <div style="width: 50px; height: 50px; background: #58a6ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; margin-bottom: 1.2rem; box-shadow: 0 5px 15px rgba(88,166,255,0.4);">4</div>
+                    <h3 style="font-size: 1.3rem; margin-bottom: 0.8rem;">SIGN IT ✍️</h3>
+                    <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 1.2rem; line-height: 1.5;">Leave your mark so we know who fixed it.</p>
+                    <div style="background: rgba(255,255,255,0.1); padding: 0.8rem; border-radius: 8px;">
+                        <span style="font-size: 0.85rem; opacity: 0.8;">Create</span> <code style="color: #79c0ff;">teams/[name].txt</code><br>
+                        <span style="font-size: 0.8rem; opacity: 0.6;">Write members' names</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 24: Winning State -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 w-full text-center flex flex-col justify-center items-center">
+            <h3 style="margin-bottom: 1rem;">WHEN YOU SUCCEED...</h3>
+            <h2 class="text-orange" style="margin-bottom: 2rem;">🎉 VICTORY! 🎉</h2>
+            <div class="terminal" style="max-width: 600px; width: 100%;">
+                <div class="terminal-header">
+                    <div class="terminal-dot" style="background: #ff5f56;"></div>
+                    <div class="terminal-dot" style="background: #ffbd2e;"></div>
+                    <div class="terminal-dot" style="background: #27ca40;"></div>
+                </div>
+                <div class="terminal-content">
+                    <p>$ python main.py</p>
+                    <br>
+                    <p class="success-text" style="font-size: 1.5rem;">Warp Speed set to: 4050</p>
+                </div>
+            </div>
+            <p style="margin-top: 2rem; opacity: 0.8;">The time machine is restored! 🚀</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 25: Game 2 Live Dashboard (Confetti when PR merged) -->
+    <div class="slide-container dark-bg" id="game2-live-slide">
+        <div class="p-8 w-full">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3>TIME MACHINE FIXERS</h3>
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    LIVE
+                </div>
+            </div>
+            <p style="opacity: 0.7; margin-bottom: 2rem;">Watching for merged PRs in: <code>XMUM-AI-Club/game2_time_machine</code></p>
+            <div id="winners-board" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem;">
+                <!-- Winners appear here -->
+            </div>
+            <div id="confetti-container"></div>
+        </div>
+    </div>
+
+    <!-- SLIDE 26: Open Source -->
+    <div class="slide-container light-bg">
+        <div class="p-8 w-full text-center flex flex-col justify-center items-center">
+            <h4 style="margin-bottom: 0.5rem;">BEYOND THE CLASSROOM</h4>
+            <h2 class="text-orange" style="margin-bottom: 2rem;">OPEN SOURCE</h2>
+            <p style="max-width: 700px; margin-bottom: 3rem; color: var(--black);">GitHub isn't just code storage—it's a social network for developers. Explore, contribute, and build your portfolio!</p>
+            <div class="grid-3" style="max-width: 900px;">
+                <div class="card" style="background: var(--white);">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">⭐</div>
+                    <h4 style="margin-bottom: 0.5rem;">Star</h4>
+                    <p style="color: var(--black); font-size: 0.9rem;">Bookmark projects you like</p>
+                </div>
+                <div class="card" style="background: var(--white);">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">🍴</div>
+                    <h4 style="margin-bottom: 0.5rem;">Fork</h4>
+                    <p style="color: var(--black); font-size: 0.9rem;">Copy repos to your account</p>
+                </div>
+                <div class="card" style="background: var(--white);">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">📖</div>
+                    <h4 style="margin-bottom: 0.5rem;">README</h4>
+                    <p style="color: var(--black); font-size: 0.9rem;">Your project's front page</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 27: Q&A and Closing -->
+    <div class="slide-container dark-bg">
+        <div class="p-8 flex flex-col justify-center" style="width: 55%; z-index: 1;">
+            <p style="font-weight: 600; margin-bottom: 1rem; letter-spacing: 0.1em; opacity: 0.7;">THANK YOU!</p>
+            <h1 style="margin-bottom: 2rem;"><span class="text-orange">Q&A</span></h1>
+            <p style="font-size: 1.3rem; margin-bottom: 2rem;">Any questions? Let's discuss!</p>
+            <div style="padding: 1.5rem; background: rgba(255,255,255,0.05); border-radius: 12px; border-left: 4px solid var(--orange);">
+                <h4 style="margin-bottom: 0.5rem;">UPCOMING EVENTS</h4>
+                <p style="opacity: 0.8;">Stay tuned for more AI Club workshops!</p>
+            </div>
+        </div>
+        <img src="images/obelisk.png" class="obelisk" alt="decorative star">
+    </div>
+
+    <script>
+        // Slide Navigation
+        const slides = document.querySelectorAll('.slide-container');
+        const currentSpan = document.getElementById('current');
+        const totalSpan = document.getElementById('total');
+        let currentSlide = 0;
+        
+        totalSpan.textContent = slides.length;
+        
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) slide.classList.add('active');
+            });
+            currentSpan.textContent = index + 1;
+
+            // Trigger live updates if entering live slides
+            const activeSlide = slides[index];
+            if (activeSlide.id === 'live-attendance-slide') fetchAttendance();
+            if (activeSlide.id === 'game2-live-slide') fetchMergedPRs();
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                currentSlide = Math.min(currentSlide + 1, slides.length - 1);
+                showSlide(currentSlide);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                currentSlide = Math.max(currentSlide - 1, 0);
+                showSlide(currentSlide);
+            }
+        });
+        
+        // Click to advance or retreat (two-sided)
+        document.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'A' && e.target.tagName !== 'BUTTON' && !e.target.closest('button') && !e.target.closest('a')) {
+                const halfWidth = window.innerWidth / 2;
+                if (e.clientX < halfWidth) {
+                    // Left half: Previous slide
+                    currentSlide = Math.max(currentSlide - 1, 0);
+                } else {
+                    // Right half: Next slide
+                    currentSlide = Math.min(currentSlide + 1, slides.length - 1);
+                }
+                showSlide(currentSlide);
+            }
+        });
+
+        // === LIVE ATTENDANCE FUNCTIONALITY ===
+        // GitHub API Token (paste your token here)
+        const GITHUB_TOKEN = '';
+
+        const ATTENDANCE_REPO_OWNER = 'XMUM-AI-Club';
+        const ATTENDANCE_REPO_NAME = 'game1_attendance_list';
+        const FOLDER_PATH = 'attendance';
+        
+        let processedFiles = new Set();
+        const attendanceBoard = document.getElementById('attendance-board');
+        const connectionStatus = document.getElementById('connection-status');
+        const participantCount = document.getElementById('participant-count');
+        
+        async function fetchAttendance() {
+            if (!document.getElementById('live-attendance-slide').classList.contains('active')) return;
+
+            const apiUrl = `https://api.github.com/repos/${ATTENDANCE_REPO_OWNER}/${ATTENDANCE_REPO_NAME}/contents/${FOLDER_PATH}`;
+            
+            try {
+                connectionStatus.innerText = "Refreshing...";
+                const response = await fetch(apiUrl, {
+                    headers: {
+                        'Authorization': `token ${GITHUB_TOKEN}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+                
+                if (response.status === 404) {
+                    connectionStatus.innerText = "Folder not found (yet). Waiting...";
+                    return;
+                }
+                
+                if (!response.ok) {
+                    connectionStatus.innerText = `Error: ${response.status}`;
+                    return;
+                }
+                
+                const files = await response.json();
+                
+                files.forEach(file => {
+                    if (!processedFiles.has(file.name) && file.name.endsWith('.txt')) {
+                        processedFiles.add(file.name);
+                        addAttendanceCard(file.name.replace('.txt', ''));
+                    }
+                });
+                
+                connectionStatus.innerText = `Live | ${new Date().toLocaleTimeString()}`;
+                participantCount.innerText = `${processedFiles.size} Participants`;
+                
+            } catch (error) {
+                connectionStatus.innerText = "Connection Failed";
+            }
+        }
+        
+        function addAttendanceCard(name) {
+            const card = document.createElement('div');
+            card.style.cssText = `
+                background: linear-gradient(135deg, var(--orange), #ff9966);
+                color: var(--black);
+                padding: 1rem 1.5rem;
+                border-radius: 10px;
+                font-weight: 700;
+                text-transform: capitalize;
+                animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                box-shadow: 0 4px 15px rgba(252, 103, 54, 0.3);
+            `;
+            card.innerText = name;
+            attendanceBoard.appendChild(card);
+        }
+        
+        // Start polling for attendance
+        fetchAttendance();
+        setInterval(fetchAttendance, 5000);
+
+        // === GAME 2: TIME MACHINE PR WATCHER ===
+        const GAME2_REPO_OWNER = 'XMUM-AI-Club';
+        const GAME2_REPO_NAME = 'game2_time_machine';
+        
+        let processedPRs = new Set();
+        const winnersBoard = document.getElementById('winners-board');
+        
+        async function fetchMergedPRs() {
+            if (!document.getElementById('game2-live-slide').classList.contains('active')) return;
+
+            const apiUrl = `https://api.github.com/repos/${GAME2_REPO_OWNER}/${GAME2_REPO_NAME}/pulls?state=closed&per_page=20`;
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    headers: {
+                        'Authorization': `token ${GITHUB_TOKEN}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+                if (!response.ok) return;
+                
+                const prs = await response.json();
+                
+                let newCount = 0;
+                prs.forEach(pr => {
+                    if (pr.merged_at && !processedPRs.has(pr.id)) {
+                        processedPRs.add(pr.id);
+                        const delay = newCount * 1500;
+                        setTimeout(() => {
+                            addWinnerCard(pr.user.login, pr.user.avatar_url);
+                            triggerConfetti();
+                        }, delay);
+                        newCount++;
+                    }
+                });
+                
+            } catch (error) {
+                console.error("Game 2 fetch error:", error);
+            }
+        }
+        
+        function addWinnerCard(username, avatar) {
+            const card = document.createElement('div');
+            card.style.cssText = `
+                background: linear-gradient(135deg, #3fb950, #2ea043);
+                color: white;
+                padding: 1.5rem;
+                border-radius: 12px;
+                text-align: center;
+                animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                box-shadow: 0 4px 20px rgba(63, 185, 80, 0.4);
+            `;
+            card.innerHTML = `
+                <img src="${avatar}" alt="${username}" style="width: 60px; height: 60px; border-radius: 50%; margin-bottom: 0.5rem; border: 3px solid white;">
+                <div style="font-weight: 700; font-size: 1.1rem;">🏆 ${username}</div>
+                <div style="font-size: 0.85rem; opacity: 0.9;">Fixed the Time Machine!</div>
+            `;
+            winnersBoard.appendChild(card);
+        }
+        
+        function triggerConfetti() {
+            const container = document.getElementById('confetti-container');
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: fixed;
+                    width: 10px;
+                    height: 10px;
+                    background: ${['#fc6736', '#3fb950', '#ffbd2e', '#ff5f56', '#27ca40'][Math.floor(Math.random() * 5)]};
+                    left: ${Math.random() * 100}vw;
+                    top: -10px;
+                    animation: fall ${2 + Math.random() * 2}s linear forwards;
+                    transform: rotate(${Math.random() * 360}deg);
+                `;
+                container.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+        
+        // Add confetti animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(110vh) rotate(720deg);
+                }
+            }
+            @keyframes popIn {
+                0% { transform: scale(0); opacity: 0; }
+                70% { transform: scale(1.1); }
+                100% { transform: scale(1); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Start polling for Game 2
+        fetchMergedPRs();
+        setInterval(fetchMergedPRs, 5000);
+    </script>
+</body>
+</html>
